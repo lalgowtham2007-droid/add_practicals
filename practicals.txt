@@ -1,0 +1,146 @@
+<html>
+<head>
+
+<title>Volunteer Management System</title>
+<style>
+body {
+font-family: Arial;
+background: white;
+padding: 20px;
+}
+h1 {
+text-align: center;
+color:darkgray;
+}
+.container {
+display: flex;
+gap: 30px;
+justify-content: center;
+}
+.volunteer-list, .task-panel {
+background: white;
+padding: 20px;
+width: 45%;
+box-shadow: 0 0 10px rgba(0,0,0,0.1);
+border-radius: 8px;
+}
+.volunteer {
+padding: 10px;
+margin-bottom: 10px;
+border-bottom: 1px solid lightgray;
+cursor: pointer;
+}
+.volunteer:hover {
+background: cyan;
+}
+.selected {
+background: lightblue !important;
+}
+#search {
+width: 100%;
+padding: 8px;
+margin-bottom: 15px;
+border-radius: 5px;
+border: 1px solid gray;
+}
+label, select, button {
+display: block;
+margin-top: 15px;
+}
+button {
+background: dodgerblue;
+color: white;
+padding: 10px;
+border: none;
+border-radius: 5px;
+cursor: pointer;
+}
+button:hover {
+background: white;
+}
+.task-box {
+margin-top: 20px;
+padding: 10px;
+background: aliceblue;
+border-left: 4px solid dodgerblue;
+}
+</style>
+</head>
+<body>
+<h1>Volunteer Management System</h1>
+<div class="container">
+<div class="volunteer-list">
+<h2>Volunteers</h2>
+<input type="text" id="search" placeholder="Search volunteer...">
+<div id="volunteers"></div>
+</div>
+<div class="task-panel">
+<h2>Assign Task</h2>
+<p><strong>Selected Volunteer:</strong> <span id="selectedName">None</span></p>
+<label for="taskSelect">Select Task</label>
+<select id="taskSelect">
+<option value="Organizing Materials">Organizing Materials</option>
+<option value="Event Support">Event Support</option>
+<option value="Data Entry">Data Entry</option>
+<option value="Cleaning">Cleaning</option>
+</select>
+<button onclick="assignTask()">Assign Task</button>
+<div id="assignedTask" class="task-box" style="display:none;"></div>
+</div>
+</div>
+<script>
+    const volunteers = [
+        { id: 1, name: "Lal Gowtham", task: "" },
+        { id: 2, name: "Kanishkan", task: "" },
+        { id: 3, name: "Famiez", task: "" },
+        { id: 4, name: "Nikhil", task: "" }
+    ];
+    let selectedVolunteer = null;
+    function loadVolunteers(filter = "") {
+        const container = document.getElementById("volunteers");
+        container.innerHTML = "";
+        volunteers
+            .filter(v => v.name.toLowerCase().includes(filter.toLowerCase()))
+            .forEach(v => {
+                const div = document.createElement("div");
+                div.className = "volunteer";
+                div.textContent = v.name;
+                div.onclick = () => selectVolunteer(v, div);
+                container.appendChild(div);
+            });
+    }
+    function selectVolunteer(volunteer, element) {
+        selectedVolunteer = volunteer;
+        document.querySelectorAll(".volunteer").forEach(v =>
+            v.classList.remove("selected")
+        );
+        element.classList.add("selected");
+        document.getElementById("selectedName").textContent = volunteer.name;
+
+        if (volunteer.task) {
+            showTask(volunteer.task);
+        } else {
+            document.getElementById("assignedTask").style.display = "none";
+        }
+    }
+    function assignTask() {
+        if (!selectedVolunteer) {
+            alert("Please select a volunteer first!");
+            return;
+        }
+        const task = document.getElementById("taskSelect").value;
+        selectedVolunteer.task = task;
+        showTask(task);
+    }
+    function showTask(task) {
+        const box = document.getElementById("assignedTask");
+        box.style.display = "block";
+        box.textContent = "Assigned Task: " + task;
+    }
+    document.getElementById("search").addEventListener("keyup", (e) => {
+        loadVolunteers(e.target.value);
+    });
+    loadVolunteers();
+</script>
+</body>
+</html>
